@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotizador · Sabores del Ande</title>
+<style>
+  :root{
+    --verde:#2F5D3A; --ambar:#F2A007; --fondo:#F4F6F2; --tarjeta:#FFFFFF;
+    --texto:#1D2A21; --suave:#5B6B60; --borde:#DCE3DC; --error:#B3261E;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.4}
+  header{background:var(--verde);color:#fff;padding:16px;border-bottom:4px solid var(--ambar)}
+  header h1{margin:0;font-size:1.2rem}
+  header p{margin:2px 0 0;font-size:.85rem;opacity:.85}
+  main{max-width:480px;margin:0 auto;padding:12px}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .card h2{margin:0 0 10px;font-size:1rem;color:var(--verde)}
+  label{display:block;font-size:.85rem;font-weight:600;margin:10px 0 4px}
+  select,input[type=number]{width:100%;font-size:1rem;padding:12px;border:1px solid var(--borde);border-radius:10px;background:#fff;color:var(--texto)}
+  select:focus,input:focus,button:focus-visible{outline:3px solid var(--ambar);outline-offset:1px}
+  .fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hint{font-size:.78rem;color:var(--suave);margin-top:4px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg input{position:absolute;opacity:0}
+  .seg label{margin:0;text-align:center;padding:12px 6px;border:1px solid var(--borde);border-radius:10px;font-weight:600;cursor:pointer;background:#fff}
+  .seg input:checked + label{background:var(--verde);color:#fff;border-color:var(--verde)}
+  .seg input:focus-visible + label{outline:3px solid var(--ambar)}
+  #errores{background:#FDECEA;border:1px solid #F5C2BE;color:var(--error);border-radius:10px;padding:10px 12px;font-size:.9rem;display:none}
+  #errores ul{margin:0;padding-left:18px}
+  .linea{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--borde);font-size:.95rem}
+  .linea.desc span:last-child{color:var(--verde)}
+  .total{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:12px;background:var(--verde);color:#fff;border-radius:10px;font-size:1.15rem;font-weight:700}
+  .total span:last-child{color:var(--ambar)}
+  .badge{display:inline-block;background:var(--ambar);color:#3a2700;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px}
+  button{width:100%;font-size:1.05rem;font-weight:700;padding:14px;border:0;border-radius:12px;background:var(--ambar);color:#3a2700;cursor:pointer;margin-top:4px}
+  button:disabled{background:#E7E2D5;color:#8a8574;cursor:not-allowed}
+  #estado{text-align:center;font-size:.9rem;min-height:1.3em;margin-top:8px;color:var(--verde);font-weight:600}
+  pre{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:.88rem;background:#F8FAF7;border:1px solid var(--borde);border-radius:10px;padding:10px;margin:0 0 10px;max-height:240px;overflow:auto}
+  #vacio{color:var(--suave);font-size:.9rem;text-align:center;padding:8px 0}
+  footer{text-align:center;font-size:.75rem;color:var(--suave);padding:4px 12px 20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sabores del Ande · Cotizador</h1>
+  <p>Exportación a Chile y México</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Producto y cantidad</h2>
+    <label for="producto">Producto (caja de 24 unid.)</label>
+    <select id="producto">
+      <option value="aguaymanto">Aguaymanto 100 g — USD 52.80</option>
+      <option value="trail">Trail mix 150 g — USD 64.80</option>
+      <option value="quinua">Quinua pop 80 g — USD 43.20</option>
+    </select>
+    <div class="fila">
+      <div>
+        <label for="cajas">N.º de cajas</label>
+        <input id="cajas" type="number" inputmode="numeric" min="10" step="1" placeholder="Mín. 10">
+      </div>
+      <div>
+        <label for="docs">Gastos de documentos (USD)</label>
+        <input id="docs" type="number" inputmode="decimal" min="0" step="0.01" value="25">
+      </div>
+    </div>
+    <div class="hint">Descuento de 5 % desde 50 cajas.</div>
+  </section>
+
+  <section class="card">
+    <h2>2. Destino y modalidad</h2>
+    <label for="destino">Destino</label>
+    <select id="destino">
+      <option value="chile">Chile — flete USD 6.50/caja</option>
+      <option value="mexico">México — flete USD 9.80/caja</option>
+    </select>
+    <label>Modalidad</label>
+    <div class="seg" role="radiogroup" aria-label="Modalidad">
+      <div><input type="radio" name="inco" id="fob" value="FOB"><label for="fob">FOB (sin flete)</label></div>
+      <div><input type="radio" name="inco" id="cfr" value="CFR" checked><label for="cfr">CFR (con flete)</label></div>
+    </div>
+  </section>
+
+  <div id="errores" role="alert" aria-live="assertive"></div>
+
+  <section class="card" id="resumen">
+    <h2>3. Cotización</h2>
+    <div id="vacio">Ingresa el número de cajas para ver el cálculo.</div>
+    <div id="detalle" hidden>
+      <div class="linea"><span id="lblSub">Subtotal</span><span id="vSub"></span></div>
+      <div class="linea desc"><span id="lblDesc">Descuento</span><span id="vDesc"></span></div>
+      <div class="linea"><span id="lblFlete">Flete</span><span id="vFlete"></span></div>
+      <div class="linea"><span>Gastos de documentos</span><span id="vDocs"></span></div>
+      <div class="total"><span>TOTAL</span><span id="vTotal"></span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. Mensaje para WhatsApp</h2>
+    <pre id="mensaje">—</pre>
+    <button id="copiar" type="button" disabled>Copiar cotización</button>
+    <div id="estado" role="status" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer>Precios ficticios de ejemplo · Sabores del Ande SAC</footer>
+
+<script>
+(function(){
+  "use strict";
+  var PRODUCTOS = {
+    aguaymanto:{nombre:"Aguaymanto 100 g", precio:52.80},
+    trail:{nombre:"Trail mix 150 g", precio:64.80},
+    quinua:{nombre:"Quinua pop 80 g", precio:43.20}
+  };
+  var DESTINOS = {
+    chile:{nombre:"Chile", flete:6.50},
+    mexico:{nombre:"México", flete:9.80}
+  };
+  var MIN_CAJAS = 10, UMBRAL_DESC = 50, PCT_DESC = 0.05;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var textoActual = "";
+
+  function usd(n){
+    return "USD " + n.toLocaleString("en-US",{minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function redondear(n){ return Math.round(n * 100) / 100; }
+
+  function validar(){
+    var errores = [];
+    var rawCajas = $("cajas").value.trim();
+    var cajas = Number(rawCajas);
+    var rawDocs = $("docs").value.trim();
+    var docs = rawDocs === "" ? NaN : Number(rawDocs);
+
+    if (rawCajas === "") {
+      errores.push("Ingresa el número de cajas.");
+    } else if (!isFinite(cajas) || !Number.isInteger(cajas)) {
+      errores.push("El número de cajas debe ser un número entero (sin decimales).");
+    } else if (cajas < MIN_CAJAS) {
+      errores.push("El pedido mínimo es de " + MIN_CAJAS + " cajas.");
+    }
+    if (rawDocs === "" || !isFinite(docs)) {
+      errores.push("Ingresa los gastos de documentos (usa 0 si no aplican).");
+    } else if (docs < 0) {
+      errores.push("Los gastos de documentos no pueden ser negativos.");
+    }
+    return {errores:errores, cajas:cajas, docs:docs, vacio: rawCajas === ""};
+  }
+
+  function render(){
+    var v = validar();
+    var cajaErr = $("errores");
+
+    if (v.errores.length){
+      // Si solo falta ingresar cajas (estado inicial), no mostramos alarma roja
+      var soloVacio = v.vacio && v.errores.length === 1;
+      if (soloVacio){
+        cajaErr.style.display = "none";
+      } else {
+        cajaErr.innerHTML = "<ul>" + v.errores.map(function(e){return "<li>"+e+"</li>";}).join("") + "</ul>";
+        cajaErr.style.display = "block";
+      }
+      $("detalle").hidden = true;
+      $("vacio").hidden = false;
+      $("mensaje").textContent = "—";
+      $("copiar").disabled = true;
+      textoActual = "";
+      return;
+    }
+    cajaErr.style.display = "none";
+    $("vacio").hidden = true;
+    $("detalle").hidden = false;
+
+    var prod = PRODUCTOS[$("producto").value];
+    var dest = DESTINOS[$("destino").value];
+    var modalidad = document.querySelector('input[name="inco"]:checked').value;
+    var cajas = v.cajas, docs = redondear(v.docs);
+
+    var subtotal = redondear(prod.precio * cajas);
+    var hayDesc = cajas >= UMBRAL_DESC;
+    var descuento = hayDesc ? redondear(subtotal * PCT_DESC) : 0;
+    var flete = modalidad === "CFR" ? redondear(dest.flete * cajas) : 0;
+    var total = redondear(subtotal - descuento + flete + docs);
+
+    $("lblSub").textContent = "Subtotal (" + cajas + " × " + usd(prod.precio) + ")";
+    $("vSub").textContent = usd(subtotal);
+    $("lblDesc").innerHTML = "Descuento 5 %" + (hayDesc ? '<span class="badge">aplicado</span>' : "");
+    $("vDesc").textContent = hayDesc ? "− " + usd(descuento) : usd(0);
+    $("lblFlete").textContent = modalidad === "CFR"
+      ? "Flete (" + cajas + " × " + usd(dest.flete) + ")"
+      : "Flete (FOB: no incluido)";
+    $("vFlete").textContent = usd(flete);
+    $("vDocs").textContent = usd(docs);
+    $("vTotal").textContent = usd(total);
+
+    var l = [];
+    l.push("*COTIZACIÓN – Sabores del Ande SAC*");
+    l.push("");
+    l.push("Producto: " + prod.nombre + " (caja de 24 unid.)");
+    l.push("Cantidad: " + cajas + " cajas");
+    l.push("Destino: " + dest.nombre + " · " + modalidad);
+    l.push("");
+    l.push("Subtotal: " + usd(subtotal));
+    if (hayDesc) l.push("Descuento 5 %: − " + usd(descuento));
+    l.push(modalidad === "CFR" ? "Flete: " + usd(flete) : "Flete: no incluido (FOB)");
+    l.push("Gastos de documentos: " + usd(docs));
+    l.push("*TOTAL: " + usd(total) + "*");
+    l.push("");
+    l.push("Precios en dólares americanos (USD).");
+    textoActual = l.join("\n");
+    $("mensaje").textContent = textoActual;
+    $("copiar").disabled = false;
+  }
+
+  function avisar(msg){
+    var e = $("estado");
+    e.textContent = msg;
+    clearTimeout(avisar.t);
+    avisar.t = setTimeout(function(){ e.textContent = ""; }, 3000);
+  }
+
+  function copiarFallback(texto){
+    var ta = document.createElement("textarea");
+    ta.value = texto;
+    ta.setAttribute("readonly","");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  $("copiar").addEventListener("click", function(){
+    if (!textoActual) return;
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(textoActual).then(
+        function(){ avisar("✓ Cotización copiada. Pégala en WhatsApp."); },
+        function(){
+          avisar(copiarFallback(textoActual)
+            ? "✓ Cotización copiada. Pégala en WhatsApp."
+            : "No se pudo copiar. Mantén presionado el texto y cópialo manualmente.");
+        }
+      );
+    } else {
+      avisar(copiarFallback(textoActual)
+        ? "✓ Cotización copiada. Pégala en WhatsApp."
+        : "No se pudo copiar. Mantén presionado el texto y cópialo manualmente.");
+    }
+  });
+
+  ["producto","cajas","docs","destino"].forEach(function(id){
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+  document.querySelectorAll('input[name="inco"]').forEach(function(r){
+    r.addEventListener("change", render);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
